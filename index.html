@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lights Out – La Formula 1 spiegata bene</title>
+<meta name="description" content="Regole, campioni storici e un minigioco della Formula 1.">
+<!-- Favicon: un'emoji trasformata in immagine SVG, così non serve nessun file extra -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
+<!-- Due soli font: Barlow Condensed per i titoli, Barlow per il testo -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+
+<style>
+/* ===== COLORI: asfalto, cordolo rosso e bianco, più neutri ===== */
+:root{
+  --asfalto:#23262b;      /* sfondo scuro */
+  --asfalto-chiaro:#33373e;
+  --carta:#f6f5f1;        /* sfondo chiaro */
+  --testo:#1d2024;
+  --rosso:#d8261c;        /* colore d'accento */
+  --grigio:#6b7077;
+  --titoli:"Barlow Condensed","Arial Narrow",sans-serif;
+  --corpo:"Barlow",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--corpo);font-size:18px;line-height:1.65;color:var(--testo);background:var(--carta)}
+h1,h2,h3{font-family:var(--titoli);font-weight:800;line-height:1.05;letter-spacing:.01em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--rosso);outline-offset:3px}
+
+/* Cordolo: striscia a righe rosse e bianche usata come divisore */
+.cordolo{height:14px;background:repeating-linear-gradient(90deg,var(--rosso) 0 28px,#fff 28px 56px)}
+
+/* ===== MENU ===== */
+header.menu{background:var(--asfalto);position:sticky;top:0;z-index:5}
+.menu nav{max-width:1000px;margin:auto;padding:.4rem 1.25rem;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center}
+.menu .logo{font-family:var(--titoli);font-weight:800;font-size:1.4rem;color:#fff;text-decoration:none;margin-right:auto;padding:.5rem 0}
+.menu a.voce{color:#d9dbde;text-decoration:none;font-weight:600;padding:.7rem 0;border-bottom:3px solid transparent}
+.menu a.voce:hover{color:#fff;border-color:var(--rosso)}
+
+/* ===== HERO con semafori di partenza ===== */
+.hero{background:var(--asfalto);color:#fff;padding:5rem 1.25rem 5.5rem;text-align:center}
+.semafori{display:flex;justify-content:center;gap:clamp(.6rem,3vw,1.4rem);margin-bottom:2rem}
+.luce{width:clamp(38px,11vw,66px);height:clamp(38px,11vw,66px);border-radius:50%;background:#14161a;border:4px solid #3c4047;transition:background .15s,box-shadow .15s}
+.luce.accesa{background:var(--rosso);box-shadow:0 0 28px 6px rgba(216,38,28,.6)}
+.hero h1{font-size:clamp(3.4rem,13vw,7.5rem);text-transform:uppercase}
+.hero p{max-width:34rem;margin:1.2rem auto 2rem;color:#d9dbde;font-size:1.15rem}
+
+/* Bottoni */
+.btn{display:inline-block;font:600 1rem var(--corpo);padding:.85rem 1.5rem;min-height:48px;border-radius:6px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
+.btn:hover{background:#fff;color:var(--asfalto)}
+.btn.pieno{background:var(--rosso);border-color:var(--rosso)}
+.btn.pieno:hover{background:#fff;border-color:#fff;color:var(--rosso)}
+
+/* ===== SEZIONI ===== */
+section.blocco{max-width:1000px;margin:auto;padding:4.5rem 1.25rem}
+.blocco h2{font-size:clamp(2.4rem,7vw,3.6rem);margin-bottom:.6rem}
+.intro{max-width:40rem;color:var(--grigio);margin-bottom:2.5rem}
+.blocco h3{font-size:1.7rem;margin:2.5rem 0 .8rem}
+.testo{max-width:42rem}
+.testo p+p{margin-top:1rem}
+
+/* Punti: tabella */
+.tabella-scorri{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{padding:.7rem 1rem;text-align:left;border-bottom:1px solid #d9d7d0}
+th{font-family:var(--titoli);font-size:1.15rem;background:var(--asfalto);color:#fff}
+td.pt{font-weight:600;color:var(--rosso)}
+tbody tr:hover{background:#ecebe5}
+
+/* Bandiere */
+.bandiere{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin-top:1rem}
+.bandiera{display:flex;gap:1rem;align-items:flex-start;padding:1rem 0;border-top:1px solid #d9d7d0}
+.quadro{flex:none;width:44px;height:30px;border-radius:3px;border:1px solid rgba(0,0,0,.25)}
+.bandiera strong{font-family:var(--titoli);font-size:1.25rem;display:block;line-height:1.1}
+.bandiera span{font-size:.98rem;color:var(--grigio)}
+
+/* ===== CAMPIONI (sezione scura) ===== */
+.scuro{background:var(--asfalto);color:#fff}
+.scuro .intro{color:#c3c6ca}
+.filtri{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.8rem}
+.filtri button{font:600 1rem var(--corpo);min-height:46px;padding:.6rem 1.2rem;border-radius:6px;border:2px solid #5a5f67;background:transparent;color:#fff;cursor:pointer;transition:background .2s}
+.filtri button:hover{background:var(--asfalto-chiaro)}
+.filtri button[aria-pressed="true"]{background:var(--rosso);border-color:var(--rosso)}
+.lista{list-style:none;padding:0;display:grid;gap:0}
+.pilota{display:grid;grid-template-columns:4.5rem 1fr;gap:.2rem 1.2rem;padding:1.3rem 0;border-top:1px solid #494d54}
+.titoli-n{font-family:var(--titoli);font-weight:800;font-size:3.4rem;line-height:1;color:var(--rosso);grid-row:span 2}
+.pilota h3{font-size:1.8rem;margin:0}
+.pilota .dati{color:#c3c6ca;font-size:.98rem}
+.pilota p{grid-column:2;color:#e6e7e9;max-width:38rem}
+
+/* ===== MINIGIOCO: TEMPO DI REAZIONE ===== */
+.pannello{background:var(--asfalto);color:#fff;border-radius:14px;padding:clamp(1.5rem,5vw,3rem);text-align:center}
+.pannello .semafori{margin-bottom:1.6rem}
+.messaggio{font-family:var(--titoli);font-weight:600;font-size:1.6rem;letter-spacing:.04em;min-height:1.4em}
+.tempo-gioco{font-family:var(--titoli);font-weight:800;font-size:clamp(4rem,16vw,6.5rem);line-height:1;margin:.3rem 0 1.4rem;min-height:1em}
+.tempo-gioco small{font-size:.35em;font-weight:600;color:#c3c6ca;margin-left:.3rem}
+.tempo-gioco.ok{color:#5fd07a}
+.tempo-gioco.errore{color:var(--rosso)}
+.btn-gioco{display:block;width:100%;max-width:420px;margin:0 auto;min-height:64px;font:600 1.2rem var(--corpo);border:none;border-radius:10px;background:var(--rosso);color:#fff;cursor:pointer;touch-action:manipulation;transition:background .2s,transform .15s}
+.btn-gioco:hover{background:#ef3a2f}
+.btn-gioco:active{transform:scale(.97)}
+.btn-gioco.attesa{background:var(--asfalto-chiaro);border:2px solid #5a5f67}
+.btn-gioco.via{background:#2e9e3f}
+.statistiche{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid #494d54}
+.statistiche strong{display:block;font-family:var(--titoli);font-size:1.9rem;line-height:1.1}
+.statistiche span{font-size:.95rem;color:#c3c6ca}
+.nota{margin-top:1.2rem;font-size:.95rem;color:#c3c6ca}
+
+/* ===== FOOTER ===== */
+footer{background:var(--asfalto);color:#c3c6ca;padding:2.5rem 1.25rem;font-size:.95rem}
+footer div{max-width:1000px;margin:auto}
+footer p+p{margin-top:.6rem}
+
+@media (max-width:560px){
+  body{font-size:17px}
+  .pilota{grid-template-columns:3.4rem 1fr}
+  .titoli-n{font-size:2.6rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.luce{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="menu">
+  <nav aria-label="Menu principale">
+    <a class="logo" href="#in-alto">F1 · Lights Out</a>
+    <a class="voce" href="#regole">Regole</a>
+    <a class="voce" href="#campioni">Campioni</a>
+    <a class="voce" href="#gioco">Gioco</a>
+  </nav>
+</header>
+
+<!-- ===== INIZIO: semafori e titolo ===== -->
+<main id="in-alto">
+<div class="hero">
+  <h1>Lights out</h1>
+  <p>La Formula 1 in tre tappe: come funziona un Gran Premio, chi ha scritto la storia. Poi metti alla prova i tuoi riflessi.</p>
+  <a class="btn pieno" href="#regole">Inizia da qui</a>
+  <a class="btn" href="#gioco">Prova la partenza</a>
+</div>
+<div class="cordolo"></div>
+
+<!-- ===== REGOLE ===== -->
+<section class="blocco" id="regole">
+  <h2>Le regole</h2>
+  <p class="intro">Ogni anno 10 squadre, 20 piloti e più di 20 Gran Premi in giro per il mondo. Vince il Mondiale chi totalizza più punti.</p>
+
+  <h3>Un fine settimana di gara</h3>
+  <div class="testo">
+    <p><strong>Venerdì e sabato mattina:</strong> prove libere, per mettere a punto la macchina.</p>
+    <p><strong>Sabato:</strong> qualifiche. Chi gira più veloce parte davanti, in pole position. In alcuni weekend c'è anche la Sprint, una gara breve con qualche punto in palio.</p>
+    <p><strong>Domenica:</strong> il Gran Premio, di circa 300 km. I piloti devono fare almeno una sosta ai box e usare almeno due tipi diversi di gomme (se la gara è asciutta).</p>
+  </div>
+
+  <h3>Come si assegnano i punti</h3>
+  <p class="testo" style="margin-bottom:1rem">Nel Gran Premio prendono punti i primi dieci. Dal 2025 il giro più veloce non dà più nessun punto extra.</p>
+  <div class="tabella-scorri">
+    <table>
+      <thead><tr><th>Posizione</th><th>1°</th><th>2°</th><th>3°</th><th>4°</th><th>5°</th><th>6°</th><th>7°</th><th>8°</th><th>9°</th><th>10°</th></tr></thead>
+      <tbody><tr><td>Punti</td><td class="pt">25</td><td class="pt">18</td><td class="pt">15</td><td class="pt">12</td><td class="pt">10</td><td class="pt">8</td><td class="pt">6</td><td class="pt">4</td><td class="pt">2</td><td class="pt">1</td></tr></tbody>
+    </table>
+  </div>
+  <p class="testo" style="margin-top:1rem">Esistono due classifiche: quella <strong>Piloti</strong> e quella <strong>Costruttori</strong>, che somma i punti dei due piloti di ogni squadra.</p>
+
+  <h3>Le bandiere</h3>
+  <div class="bandiere">
+    <div class="bandiera"><span class="quadro" style="background:#2e9e3f"></span><div><strong>Verde</strong><span>La pista è libera: si può spingere.</span></div></div>
+    <div class="bandiera"><span class="quadro" style="background:#f2c500"></span><div><strong>Gialla</strong><span>Pericolo in pista: rallentare e vietato sorpassare.</span></div></div>
+    <div class="bandiera"><span class="quadro" style="background:#d8261c"></span><div><strong>Rossa</strong><span>Gara interrotta, tutti ai box.</span></div></div>
+    <div class="bandiera"><span class="quadro" style="background:#2a6fd6"></span><div><strong>Blu</strong><span>Un pilota più veloce sta arrivando: fagli strada.</span></div></div>
+    <div class="bandiera"><span class="quadro" style="background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/15px 15px"></span><div><strong>A scacchi</strong><span>La gara è finita.</span></div></div>
+  </div>
+</section>
+
+<div class="cordolo"></div>
+
+<!-- ===== CAMPIONI ===== -->
+<div class="scuro">
+<section class="blocco" id="campioni">
+  <h2>I campioni storici</h2>
+  <p class="intro">Alcuni dei piloti più titolati e più amati. Premi un pulsante per cambiare l'ordine.</p>
+  <div class="filtri" role="group" aria-label="Ordina i campioni">
+    <button type="button" data-ordine="titoli" aria-pressed="true">Per titoli</button>
+    <button type="button" data-ordine="anno" aria-pressed="false">In ordine di tempo</button>
+  </div>
+  <ol class="lista" id="lista">
+    <!-- data-titoli = numero di mondiali; data-anno = anno del primo titolo -->
+    <li class="pilota" data-titoli="7" data-anno="1994"><span class="titoli-n">7</span><h3>Michael Schumacher</h3><span class="dati">Germania · 1994, 1995, 2000–2004</span><p>Con la Ferrari ha vinto cinque titoli di fila, dal 2000 al 2004. Un pilota metodico, famoso per la preparazione fisica e il lavoro con la squadra.</p></li>
+    <li class="pilota" data-titoli="7" data-anno="2008"><span class="titoli-n">7</span><h3>Lewis Hamilton</h3><span class="dati">Regno Unito · 2008, 2014, 2015, 2017–2020</span><p>Ha il record di vittorie e di pole position. Ha vinto il primo titolo a 23 anni con la McLaren, gli altri sei con la Mercedes.</p></li>
+    <li class="pilota" data-titoli="5" data-anno="1951"><span class="titoli-n">5</span><h3>Juan Manuel Fangio</h3><span class="dati">Argentina · 1951, 1954–1957</span><p>Il campione degli anni Cinquanta. Ha vinto con quattro squadre diverse, tra cui Alfa Romeo, Maserati, Mercedes e Ferrari.</p></li>
+    <li class="pilota" data-titoli="4" data-anno="1985"><span class="titoli-n">4</span><h3>Alain Prost</h3><span class="dati">Francia · 1985, 1986, 1989, 1993</span><p>Soprannominato «il Professore» per il suo stile calcolato. La sua rivalità con Senna è una delle più famose di sempre.</p></li>
+    <li class="pilota" data-titoli="4" data-anno="2010"><span class="titoli-n">4</span><h3>Sebastian Vettel</h3><span class="dati">Germania · 2010–2013</span><p>Quattro titoli consecutivi con la Red Bull. Nel 2010 è diventato il più giovane campione del mondo dell'epoca.</p></li>
+    <li class="pilota" data-titoli="4" data-anno="2021"><span class="titoli-n">4</span><h3>Max Verstappen</h3><span class="dati">Paesi Bassi · 2021–2024</span><p>Ha vinto il primo titolo nel 2021 all'ultima curva dell'ultima gara, poi ha dominato gli anni successivi con la Red Bull.</p></li>
+    <li class="pilota" data-titoli="3" data-anno="1988"><span class="titoli-n">3</span><h3>Ayrton Senna</h3><span class="dati">Brasile · 1988, 1990, 1991</span><p>Veloce e leggendario sul bagnato, e amatissimo dai tifosi. È morto a Imola nel 1994, a soli 34 anni.</p></li>
+    <li class="pilota" data-titoli="3" data-anno="1975"><span class="titoli-n">3</span><h3>Niki Lauda</h3><span class="dati">Austria · 1975, 1977, 1984</span><p>Dopo il grave incidente del Nürburgring nel 1976 è tornato in pista dopo sole sei settimane. Ha vinto due titoli con la Ferrari e uno con la McLaren.</p></li>
+    <li class="pilota" data-titoli="2" data-anno="1952"><span class="titoli-n">2</span><h3>Alberto Ascari</h3><span class="dati">Italia · 1952, 1953</span><p>Il primo grande campione italiano con la Ferrari, vincitore di due titoli consecutivi.</p></li>
+  </ol>
+  <p class="intro" style="margin:1.8rem 0 0">Elenco aggiornato al 2024: controlla sempre i titoli più recenti.</p>
+</section>
+</div>
+
+<div class="cordolo"></div>
+
+<!-- ===== MINIGIOCO ===== -->
+<section class="blocco" id="gioco">
+  <h2>Prova la partenza</h2>
+  <p class="intro">Le cinque luci si accendono una alla volta. Quando si spengono tutte, premi il pulsante il più in fretta possibile. Se parti prima, è partenza anticipata!</p>
+
+  <div class="pannello">
+    <div class="semafori" id="semafori" aria-hidden="true">
+      <span class="luce"></span><span class="luce"></span><span class="luce"></span><span class="luce"></span><span class="luce"></span>
+    </div>
+    <p class="messaggio" id="messaggio" role="status" aria-live="polite">Premi il pulsante per iniziare</p>
+    <p class="tempo-gioco" id="tempo" aria-hidden="true"></p>
+    <button class="btn-gioco" id="btnGioco" type="button">Inizia</button>
+    <div class="statistiche">
+      <div><strong id="ultimo">–</strong><span>Ultimo tempo</span></div>
+      <div><strong id="migliore">–</strong><span>Migliore</span></div>
+      <div><strong id="media">–</strong><span>Media</span></div>
+    </div>
+    <p class="nota">Puoi usare anche la barra spaziatrice. Un pilota di F1 reagisce in circa 200 millisecondi.</p>
+  </div>
+</section>
+</main>
+
+<div class="cordolo"></div>
+<footer>
+  <div>
+    <p><strong>Fonti:</strong> regolamento e statistiche dal sito ufficiale <a href="https://www.formula1.com">formula1.com</a> e dalle pagine di Wikipedia sulla storia della Formula 1.</p>
+    <p>Sito scolastico realizzato con l'aiuto dell'intelligenza artificiale.</p>
+  </div>
+</footer>
+
+<script>
+/* ===== 2) Ordina i campioni =====
+   Legge i data-attribute di ogni <li> e riordina la lista. */
+const lista = document.getElementById('lista');
+const tasti = document.querySelectorAll('.filtri button');
+tasti.forEach(tasto => tasto.addEventListener('click', () => {
+  const perAnno = tasto.dataset.ordine === 'anno';
+  const voci = [...lista.children].sort((a, b) =>
+    perAnno ? a.dataset.anno - b.dataset.anno
+            : (b.dataset.titoli - a.dataset.titoli) || (a.dataset.anno - b.dataset.anno));
+  voci.forEach(v => lista.appendChild(v));
+  tasti.forEach(t => t.setAttribute('aria-pressed', t === tasto));
+}));
+
+/* ===== 4) Minigioco: tempo di reazione =====
+   Stati: "fermo" -> "attesa" (luci che si accendono) -> "pronto" (luci spente, parte il cronometro) -> "fermo" */
+const luci = document.querySelectorAll('#semafori .luce');
+const messaggio = document.getElementById('messaggio');
+const tempoEl = document.getElementById('tempo');
+const bottone = document.getElementById('btnGioco');
+let stato = 'fermo';
+let timer = [];
+let inizio = 0;              // istante in cui si spengono le luci
+const tentativi = [];        // tutti i tempi validi (in ms)
+
+function mostraStatistiche(){
+  if (!tentativi.length) return;
+  const ultimo = tentativi[tentativi.length - 1];
+  const migliore = Math.min(...tentativi);
+  const media = Math.round(tentativi.reduce((a, b) => a + b, 0) / tentativi.length);
+  document.getElementById('ultimo').textContent = ultimo + ' ms';
+  document.getElementById('migliore').textContent = migliore + ' ms';
+  document.getElementById('media').textContent = media + ' ms';
+}
+
+function giudizio(ms){
+  if (ms < 200) return 'Riflessi da pilota di F1!';
+  if (ms < 300) return 'Ottimo, quasi da professionista.';
+  if (ms < 400) return 'Buono: ti manca un po\' di allenamento.';
+  return 'Troppo lento: riprova, concentrati sulle luci!';
+}
+
+function fine(testoBottone){
+  stato = 'fermo';
+  bottone.textContent = testoBottone;
+  bottone.className = 'btn-gioco';
+}
+
+function avvia(){
+  stato = 'attesa';
+  timer.forEach(clearTimeout); timer = [];
+  luci.forEach(l => l.classList.remove('accesa'));
+  tempoEl.textContent = ''; tempoEl.className = 'tempo-gioco';
+  messaggio.textContent = 'Attendi…';
+  bottone.textContent = 'Aspetta che si spengano…';
+  bottone.className = 'btn-gioco attesa';
+  luci.forEach((luce, i) => timer.push(setTimeout(() => luce.classList.add('accesa'), 700 + i * 800)));
+  // dopo l'ultima luce c'è una pausa casuale (da 1 a 3 secondi): non si può prevedere il momento giusto
+  const pausa = 1000 + Math.random() * 2000;
+  timer.push(setTimeout(() => {
+    luci.forEach(l => l.classList.remove('accesa'));
+    inizio = performance.now();
+    stato = 'pronto';
+    messaggio.textContent = 'Via!';
+    bottone.textContent = 'Premi ora!';
+    bottone.className = 'btn-gioco via';
+  }, 700 + luci.length * 800 + pausa));
+}
+
+function reagisci(){
+  if (stato === 'fermo') { avvia(); return; }
+  if (stato === 'attesa'){                       // partenza anticipata
+    timer.forEach(clearTimeout); timer = [];
+    luci.forEach(l => l.classList.remove('accesa'));
+    messaggio.textContent = 'Partenza anticipata!';
+    tempoEl.textContent = 'Troppo presto';
+    tempoEl.className = 'tempo-gioco errore';
+    tempoEl.style.fontSize = 'clamp(2.4rem,9vw,3.6rem)';
+    fine('Riprova');
+    return;
+  }
+  if (stato === 'pronto'){                       // calcolo il tempo di reazione
+    const ms = Math.round(performance.now() - inizio);
+    tentativi.push(ms);
+    tempoEl.style.fontSize = '';
+    tempoEl.innerHTML = ms + '<small>ms</small>';
+    tempoEl.className = 'tempo-gioco ok';
+    messaggio.textContent = giudizio(ms);
+    mostraStatistiche();
+    fine('Riprova');
+  }
+}
+
+// pointerdown reagisce subito al tocco o al clic, senza aspettare il rilascio
+bottone.addEventListener('pointerdown', e => { e.preventDefault(); reagisci(); });
+// tastiera: barra spaziatrice o Invio
+bottone.addEventListener('keydown', e => {
+  if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat){ e.preventDefault(); reagisci(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.repeat && document.activeElement !== bottone && stato !== 'fermo'){ e.preventDefault(); reagisci(); }
+});
+</script>
+</body>
+</html>
